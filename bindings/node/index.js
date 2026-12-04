@@ -98,14 +98,14 @@ function nativeConfig(options) {
   if (options === null || typeof options !== "object") {
     throw new TypeError("options must be an object");
   }
-  const { device, channels = "all", takeHeadset, collect, onChunk, onFailure } = options;
+  const { device, channels = "all", takeHeadset, rawCapture, collect, onChunk, onFailure } = options;
   if (device !== undefined && typeof device !== "string") {
     throw new TypeError("device must be an InputDevice id (a string)");
   }
   if (channels !== "all" && channels !== "mono" && !(Number.isInteger(channels) && channels >= 0)) {
     throw new TypeError(`channels must be "all", "mono", or a channel index; got ${channels}`);
   }
-  for (const [name, value] of [["takeHeadset", takeHeadset], ["collect", collect]]) {
+  for (const [name, value] of [["takeHeadset", takeHeadset], ["rawCapture", rawCapture], ["collect", collect]]) {
     if (value !== undefined && typeof value !== "boolean") throw new TypeError(`${name} must be a boolean`);
   }
   for (const [name, value] of [["onChunk", onChunk], ["onFailure", onFailure]]) {
@@ -117,6 +117,7 @@ function nativeConfig(options) {
     channels: String(channels),
     framesPerChunk: positiveInteger(options, "framesPerChunk"),
     takeHeadset,
+    rawCapture,
     collect,
     chunks: onChunk !== undefined,
   };

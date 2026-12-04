@@ -265,8 +265,7 @@ dependencies = [
 [[package]]
 name = "handy-cpal"
 version = "0.18.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "07b0f0a55e498d0260eae6bc9a61a976b60d0c014c038771d6fbcc95907b79d4"
+source = "git+https://github.com/handy-computer/cpal?branch=wasapi-raw-capture#f4e440816752e434b7d385c3c040dba2812dafe5"
 dependencies = [
  "alsa",
  "block2",

@@ -2,7 +2,7 @@
 //! against a real device, asks the operator to act where it needs to
 //! ("disconnect now"), and prints PASS, FAIL, or INFO with what it measured.
 //!
-//! Usage: handy-recorder-probe <probe|auto|all> [--device <id>] [--secs <n>] [--take-headset]
+//! Usage: handy-recorder-probe <probe|auto|all> [--device <id>] [--secs <n>] [--take-headset] [--raw]
 //! Run with no arguments for the list of probes; README.md has the matrix.
 //! Every run writes `results/<time>-<os>-<probe>.txt` with the machine
 //! description, all output, and the library's debug log.
@@ -184,7 +184,7 @@ fn main() -> ExitCode {
 
 fn usage() {
     eprintln!(
-        "usage: handy-recorder-probe <probe|auto|all> [--device <id>] [--secs <n>] [--take-headset]\n"
+        "usage: handy-recorder-probe <probe|auto|all> [--device <id>] [--secs <n>] [--take-headset] [--raw]\n"
     );
     for (name, description, interactive) in PROBES {
         eprintln!(
@@ -217,6 +217,7 @@ impl Opts {
                 "--device" => opts.device = it.next().cloned(),
                 "--secs" => opts.secs = it.next().and_then(|s| s.parse().ok()),
                 "--take-headset" => TAKE_HEADSET.store(true, Ordering::Relaxed),
+                "--raw" => RAW_CAPTURE.store(true, Ordering::Relaxed),
                 "--no-results" => opts.no_results = true,
                 other => eprintln!("ignoring unknown argument {other:?}"),
             }
@@ -371,6 +372,9 @@ impl Opened {
 /// `RecorderConfig::take_headset`.
 static TAKE_HEADSET: AtomicBool = AtomicBool::new(false);
 
+/// `--raw`: every recorder this process opens sets `RecorderConfig::raw_capture`.
+static RAW_CAPTURE: AtomicBool = AtomicBool::new(false);
+
 fn open(device: Option<&str>) -> Result<Opened, Error> {
     let (tx, failures) = mpsc::channel();
     let started = Instant::now();
@@ -378,6 +382,7 @@ fn open(device: Option<&str>) -> Result<Opened, Error> {
         RecorderConfig {
             device: device.map(str::to_owned),
             take_headset: TAKE_HEADSET.load(Ordering::Relaxed),
+            raw_capture: RAW_CAPTURE.load(Ordering::Relaxed),
             ..RecorderConfig::speech()
         },
         move |error| {

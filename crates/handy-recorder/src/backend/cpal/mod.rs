@@ -91,6 +91,30 @@ fn device_name(device: &cpal::Device) -> String {
         .unwrap_or_else(|_| "Unknown".into())
 }
 
+/// Asks WASAPI for raw streams from `device` (`RecorderConfig::raw_capture`).
+#[cfg(windows)]
+fn with_raw_capture(mut device: cpal::Device, enabled: bool) -> cpal::Device {
+    #[allow(irrefutable_let_patterns)]
+    if let cpal::platform::DeviceInner::Wasapi(d) = device.as_inner_mut() {
+        d.set_raw_capture(enabled);
+    }
+    device
+}
+
+/// For the log: whether raw capture was requested and the device supports it.
+#[cfg(windows)]
+fn raw_capture_state(device: &cpal::Device, requested: bool) -> &'static str {
+    if !requested {
+        return "off";
+    }
+    #[allow(irrefutable_let_patterns, unreachable_patterns)]
+    match device.as_inner() {
+        cpal::platform::DeviceInner::Wasapi(d) if d.raw_processing_supported() => "requested",
+        cpal::platform::DeviceInner::Wasapi(_) => "unsupported by the device",
+        _ => "not WASAPI",
+    }
+}
+
 /// ALSA PCM names can move between cards.
 fn id_is_stable(host: cpal::HostId) -> bool {
     #[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "netbsd"))]
@@ -194,7 +218,11 @@ impl Backend for CpalBackend {
             .collect())
     }
 
-    fn open_device(&self, id: Option<&str>) -> Result<Box<dyn OpenDevice>, BackendError> {
+    fn open_device(
+        &self,
+        id: Option<&str>,
+        raw_capture: bool,
+    ) -> Result<Box<dyn OpenDevice>, BackendError> {
         let resolve_started = Instant::now();
         let host = self.host()?;
         let host = &*host;
@@ -243,11 +271,19 @@ impl Backend for CpalBackend {
 
         log::debug!("resolve_device={:?}", resolve_started.elapsed());
 
+        // Before the format query: a raw stream can report another format.
+        #[cfg(windows)]
+        let device = with_raw_capture(device, raw_capture);
+        #[cfg(not(windows))]
+        let _ = raw_capture;
+
         let config_started = Instant::now();
         let config = device
             .default_input_config()
             .map_err(|e| map_error_during("Failed to fetch preferred config", e))?;
         log::debug!("fetch_config={:?}", config_started.elapsed());
+        #[cfg(windows)]
+        log::info!("raw capture: {}", raw_capture_state(&device, raw_capture));
 
         let sample_format = match config.sample_format() {
             cpal::SampleFormat::U8 => SampleFormat::U8,
@@ -492,7 +528,7 @@ mod tests {
         assert!(devices.iter().filter(|d| d.is_default).count() <= 1);
         for device in &devices {
             let open = backend
-                .open_device(Some(&device.id))
+                .open_device(Some(&device.id), false)
                 .expect("resolve by id");
             eprintln!(
                 "{} {} [{}] id={} stable={} {:?}",
@@ -505,7 +541,7 @@ mod tests {
             );
             assert_eq!(open.info(), device);
         }
-        let default = backend.open_device(None).expect("default device");
+        let default = backend.open_device(None, false).expect("default device");
         assert!(default.info().is_default);
     }
 }

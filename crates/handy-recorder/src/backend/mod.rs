@@ -18,8 +18,13 @@ use crate::{InputDevice, Permission};
 pub(crate) trait Backend: Send + Sync + 'static {
     fn list_input_devices(&self) -> Result<Vec<InputDevice>, BackendError>;
 
-    /// Resolves `id`, or the default for `None`, and reads its OS format.
-    fn open_device(&self, id: Option<&str>) -> Result<Box<dyn OpenDevice>, BackendError>;
+    /// Resolves `id`, or the default for `None`, and reads its OS format (the
+    /// raw stream's if `raw_capture`).
+    fn open_device(
+        &self,
+        id: Option<&str>,
+        raw_capture: bool,
+    ) -> Result<Box<dyn OpenDevice>, BackendError>;
 
     fn permission_status(&self) -> Permission;
 

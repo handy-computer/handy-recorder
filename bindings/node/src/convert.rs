@@ -96,6 +96,7 @@ pub struct JsConfig {
     pub channels: Option<String>,
     pub frames_per_chunk: Option<u32>,
     pub take_headset: Option<bool>,
+    pub raw_capture: Option<bool>,
     /// Keep the whole recording for `stop`. Default true.
     pub collect: Option<bool>,
     /// Send each chunk to JavaScript. Default false.
@@ -122,6 +123,7 @@ impl JsConfig {
             channels,
             frames_per_chunk: self.frames_per_chunk.map(|n| n as usize),
             take_headset: self.take_headset.unwrap_or(false),
+            raw_capture: self.raw_capture.unwrap_or(false),
         })
     }
 }

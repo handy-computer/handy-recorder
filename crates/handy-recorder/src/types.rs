@@ -19,6 +19,9 @@ pub struct RecorderConfig {
     /// Moves a Bluetooth headset (AirPods) to this Mac while recording.
     /// macOS only.
     pub take_headset: bool,
+    /// Asks for a raw stream, skipping OS and driver mic effects (some of which
+    /// deliver silence on certain drivers). Windows only, where the device supports it.
+    pub raw_capture: bool,
 }
 
 impl RecorderConfig {
@@ -30,6 +33,7 @@ impl RecorderConfig {
             channels: Channels::MixToMono,
             frames_per_chunk: Some(480),
             take_headset: false,
+            raw_capture: false,
         }
     }
 }
