@@ -11,3 +11,7 @@ inherits = "release"
 strip = "symbols"
 lto = "fat"
 codegen-units = 1
+
+# Until handy-cpal is published with set_raw_capture.
+[patch.crates-io]
+handy-cpal = { git = "https://github.com/handy-computer/cpal", branch = "wasapi-raw-capture" }

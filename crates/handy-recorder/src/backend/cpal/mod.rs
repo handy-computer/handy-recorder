@@ -39,6 +39,11 @@ impl CpalBackend {
 
     /// cpal's default host: on Linux, PulseAudio if running, else ALSA.
     pub fn new() -> Self {
+        // Raw capture skips the optional microphone effects, which some
+        // drivers (Voice Clarity on Realtek) turn into digital silence for
+        // shared-mode clients. Before any device is queried.
+        #[cfg(windows)]
+        cpal::platform::wasapi_set_raw_capture(true);
         let host = cpal::default_host();
         let id = host.id();
         Self {
@@ -89,6 +94,17 @@ fn device_name(device: &cpal::Device) -> String {
         .description()
         .map(|d| d.name().to_owned())
         .unwrap_or_else(|_| "Unknown".into())
+}
+
+/// Whether the stream skips the microphone effects (`wasapi_set_raw_capture`).
+#[cfg(windows)]
+fn raw_capture(device: &cpal::Device) -> &'static str {
+    #[allow(irrefutable_let_patterns, unreachable_patterns)]
+    match device.as_inner() {
+        cpal::platform::DeviceInner::Wasapi(d) if d.raw_processing_supported() => "on",
+        cpal::platform::DeviceInner::Wasapi(_) => "unsupported by the device",
+        _ => "not WASAPI",
+    }
 }
 
 /// ALSA PCM names can move between cards.
@@ -248,6 +264,8 @@ impl Backend for CpalBackend {
             .default_input_config()
             .map_err(|e| map_error_during("Failed to fetch preferred config", e))?;
         log::debug!("fetch_config={:?}", config_started.elapsed());
+        #[cfg(windows)]
+        log::info!("raw capture: {}", raw_capture(&device));
 
         let sample_format = match config.sample_format() {
             cpal::SampleFormat::U8 => SampleFormat::U8,
