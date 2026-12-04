@@ -18,8 +18,8 @@ use crate::{InputDevice, Permission};
 pub(crate) trait Backend: Send + Sync + 'static {
     fn list_input_devices(&self) -> Result<Vec<InputDevice>, BackendError>;
 
-    /// Resolves `id`, or the default for `None`, and reads its OS format;
-    /// see `RecorderConfig::raw_capture`.
+    /// Resolves `id`, or the default for `None`, and reads its OS format (the
+    /// raw stream's if `raw_capture`).
     fn open_device(
         &self,
         id: Option<&str>,

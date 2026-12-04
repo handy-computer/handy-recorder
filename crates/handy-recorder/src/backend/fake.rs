@@ -40,6 +40,8 @@ struct State {
     denial_fails_stream: bool,
     /// Every `hold_headset` call, in order.
     headset_holds: Vec<bool>,
+    /// `raw_capture` of every `open_device` call, in order.
+    raw_capture_opens: Vec<bool>,
     /// The device is gone, but the stream keeps running (PulseAudio moves
     /// it to another source): `check_device` reports it.
     removed: bool,
@@ -155,6 +157,10 @@ impl FakeBackend {
         self.shared.state.lock().unwrap().headset_holds.clone()
     }
 
+    pub fn raw_capture_opens(&self) -> Vec<bool> {
+        self.shared.state.lock().unwrap().raw_capture_opens.clone()
+    }
+
     pub fn streams_started(&self) -> usize {
         self.shared.state.lock().unwrap().streams_started
     }
@@ -181,11 +187,14 @@ impl Backend for FakeBackend {
     fn open_device(
         &self,
         id: Option<&str>,
-        _raw_capture: bool,
+        raw_capture: bool,
     ) -> Result<Box<dyn OpenDevice>, BackendError> {
-        if let Some(error) = self.shared.state.lock().unwrap().next_open_error.take() {
+        let mut state = self.shared.state.lock().unwrap();
+        state.raw_capture_opens.push(raw_capture);
+        if let Some(error) = state.next_open_error.take() {
             return Err(error);
         }
+        drop(state);
         if id.is_some_and(|id| id != self.shared.device.id) {
             return Err(BackendError::new(
                 BackendErrorKind::DeviceNotAvailable,

@@ -264,3 +264,18 @@ fn take_headset_holds_the_headset_only_while_recording() {
     }
     assert_eq!(fake.headset_holds(), [true, false, true, false]);
 }
+
+#[test]
+fn raw_capture_reaches_the_backend() {
+    let fake = fake(16_000, 1);
+    let plain: Recorder<Chunks> = open(&fake, passthrough(160));
+    plain.close().unwrap();
+    let _raw: Recorder<Chunks> = open(
+        &fake,
+        RecorderConfig {
+            raw_capture: true,
+            ..passthrough(160)
+        },
+    );
+    assert_eq!(fake.raw_capture_opens(), [false, true]);
+}

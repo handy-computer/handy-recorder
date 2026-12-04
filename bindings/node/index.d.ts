@@ -80,6 +80,8 @@ export interface RecorderOptions {
   framesPerChunk?: number;
   /** Moves a Bluetooth headset (AirPods) to this Mac while recording. macOS only. */
   takeHeadset?: boolean;
+  /** Asks for a raw stream, skipping OS and driver mic effects. Windows only. */
+  rawCapture?: boolean;
   /** Keep the whole recording for `stop()`. Default true. */
   collect?: boolean;
   /**

@@ -101,7 +101,7 @@ fn with_raw_capture(mut device: cpal::Device, enabled: bool) -> cpal::Device {
     device
 }
 
-/// For the log: whether the stream skips the microphone effects.
+/// For the log: whether raw capture was requested and the device supports it.
 #[cfg(windows)]
 fn raw_capture_state(device: &cpal::Device, requested: bool) -> &'static str {
     if !requested {
@@ -109,7 +109,7 @@ fn raw_capture_state(device: &cpal::Device, requested: bool) -> &'static str {
     }
     #[allow(irrefutable_let_patterns, unreachable_patterns)]
     match device.as_inner() {
-        cpal::platform::DeviceInner::Wasapi(d) if d.raw_processing_supported() => "on",
+        cpal::platform::DeviceInner::Wasapi(d) if d.raw_processing_supported() => "requested",
         cpal::platform::DeviceInner::Wasapi(_) => "unsupported by the device",
         _ => "not WASAPI",
     }
