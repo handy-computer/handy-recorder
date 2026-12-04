@@ -265,7 +265,7 @@ dependencies = [
 [[package]]
 name = "handy-cpal"
 version = "0.18.2"
-source = "git+https://github.com/handy-computer/cpal?branch=wasapi-raw-capture#a1ce915870ff90c604e6162f2eb42b9ee5290237"
+source = "git+https://github.com/handy-computer/cpal?branch=wasapi-raw-capture#161c063a82cd25ab6131e332112e311b6167c5c5"
 dependencies = [
  "alsa",
  "block2",

@@ -623,7 +623,7 @@ fn open_stream(
     timeouts: &Timeouts,
 ) -> Result<(Box<dyn InputStream>, Opened), Error> {
     let device = backend
-        .open_device(config.device.as_deref())
+        .open_device(config.device.as_deref(), config.raw_capture)
         .map_err(|e| open_error(e, None))?;
     let info = device.info().clone();
     let _ = shared.device.set(info.clone());

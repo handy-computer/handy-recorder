@@ -5,8 +5,10 @@ Runs handy-recorder against real hardware.
 ```sh
 cargo run -p handy-recorder-probe -- auto     # probes that need no operator
 cargo run -p handy-recorder-probe -- all      # everything, asks before interactive ones
-cargo run -p handy-recorder-probe -- <probe> [--device <id>] [--secs <n>] [--take-headset]
+cargo run -p handy-recorder-probe -- <probe> [--device <id>] [--secs <n>] [--take-headset] [--raw]
 ```
+
+`--raw` asks for raw capture streams (Windows; `RecorderConfig::raw_capture`).
 
 Results go to `tools/probe/results/`.
 

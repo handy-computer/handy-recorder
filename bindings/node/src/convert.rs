@@ -122,6 +122,7 @@ impl JsConfig {
             channels,
             frames_per_chunk: self.frames_per_chunk.map(|n| n as usize),
             take_headset: self.take_headset.unwrap_or(false),
+            raw_capture: false,
         })
     }
 }

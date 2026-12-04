@@ -178,7 +178,11 @@ impl Backend for FakeBackend {
         Ok(vec![self.shared.device.clone()])
     }
 
-    fn open_device(&self, id: Option<&str>) -> Result<Box<dyn OpenDevice>, BackendError> {
+    fn open_device(
+        &self,
+        id: Option<&str>,
+        _raw_capture: bool,
+    ) -> Result<Box<dyn OpenDevice>, BackendError> {
         if let Some(error) = self.shared.state.lock().unwrap().next_open_error.take() {
             return Err(error);
         }
